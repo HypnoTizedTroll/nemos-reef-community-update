@@ -1,0 +1,24 @@
+name: Bug report
+description: Something in the Community Update does not work
+body:
+  - type: markdown
+    attributes:
+      value: "**Privacy:** do not paste files from %LOCALAPPDATA%\\NemosReef here. They contain your player name and id. If we need one, we will ask in a private message on Discord."
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Update version
+      placeholder: "1.0.0"
+  - type: input
+    attributes:
+      label: Windows version and graphics card
+      placeholder: "Windows 11, NVIDIA RTX 3060"
+  - type: dropdown
+    attributes:
+      label: Does it also happen without the update?
+      options: ["I don't know", "Yes", "No"]

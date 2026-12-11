@@ -1,0 +1,28 @@
+Nemo's Reef Community Update 1.0.0
+==================================
+
+A free, unofficial update for the Nemo's Reef Revival Windows beta (v0.1.0-beta.1).
+You need the Revival game set up and working first. This download does not contain the game.
+
+HOW TO INSTALL
+1. Close the game.
+2. Put this whole folder (NemosReef-Community-Update) inside your game folder,
+   the folder with NemosReef.exe in it.
+3. Double-click "Install Update.cmd".
+   If Windows says "Windows protected your PC": click "More info", then "Run anyway".
+4. Wait for DONE. Then start the game as usual.
+
+Your reef is backed up first, to %LOCALAPPDATA%\NemosReef\backups\
+
+IN THE GAME
+- F8 or the cogwheel button: the new Settings panel.
+- If the game will not start: double-click "Update Menu.cmd" in the game folder and press 3.
+
+HOW TO REMOVE IT
+Close the game and double-click "Uninstall Update.cmd".
+
+HELP
+Discord: https://discord.gg/2ptqtJ2R59
+Page:    https://github.com/HypnoTizedTroll/nemos-reef-community-update
+
+Not made by or connected to Disney, Pixar or the Nemo's Reef Revival team.
