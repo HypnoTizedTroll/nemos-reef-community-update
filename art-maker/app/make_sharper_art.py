@@ -26,7 +26,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-MAKER_VERSION = '1.1.0'
+MAKER_VERSION = '1.1.1'
 PACK_NAME = '2x-anime'
 MADE_BY = 'made-by-sharper-art-maker.json'
 SETS = ('device640', 'fonts640')

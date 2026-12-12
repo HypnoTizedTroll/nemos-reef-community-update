@@ -9,7 +9,7 @@ Undo with "Uninstall Update.cmd". A reef that owns one of the new items
 (NURSERY, RARE) does not load without this file and those switches: it then needs its save from before the update.
 NEMO_LOCAL_FIXES=0 runs the original server with none of the local code applied.
 
-Switches (each of these seven fixes is ON unless its variable is set to 0):
+Switches (each of these eight fixes is ON unless its variable is set to 0):
   NEMO_SRV_STATUS   the freeze fix: an answer to the game's queued actions carries the player's status (coins,
                     level and so on) only when it changed, not every 10 seconds; an open Nursery or shop refreshes
                     every card each time a status arrives. Still sent: in the first two answers after a game start,
@@ -29,6 +29,9 @@ Switches (each of these seven fixes is ON unless its variable is set to 0):
                     game start they are credited from what stands on the Patches
   NEMO_SRV_VISIT    while a friend's reef is shown, "finished growing/building" messages for the own reef wait
                     until the player is home again
+  NEMO_SRV_PARENTWATCH  the server child ends by itself when the game process that started it is gone (the game
+                    ended hard: closed while not responding, a crash, Task Manager), after a request or save in
+                    progress has finished; a server started by anything but the game itself is not watched
 
 Eleven switches work the other way round: each is OFF unless its variable is exactly 1.
   NEMO_SRV_ALIVE    fallback for the same freeze: the game asks "anything new?" every NEMO_SRV_ALIVE_SECONDS
@@ -46,8 +49,8 @@ Eleven switches work the other way round: each is OFF unless its variable is exa
   NEMO_SRV_PACE     a slower game nearer the original (revival economy only): plant numbers between the classic
                     ones and today's (NEMO_SRV_PACE_DIAL 0..100, default 25), slower levels above 7 (NEMO_SRV_PACE_XP
                     0..100, default 70; a reef keeps today's XP thresholds up to its level and stores that level as
-                    "nemoPaceXpFrom"), story quests pay as written in story.json, one of each Tank Gang house shown
-                    once its quest has opened, early items back to the fan wiki's level, reef areas at the original
+                    "nemoPaceXpFrom"), story quests pay as written in story.json, one of each Tank Gang house (sold
+                    from its quest's level, so a quest opened in play finds it), early items back to the fan wiki's level, reef areas at the original
                     levels, homework harvests capped, the Nursery shows items up to 3 levels ahead and GET IT EARLY
                     costs 10 x the price plus 25 free algae, Mystery Seeds too (the game downloads its item data once more)
   NEMO_SRV_NURSERY  the Nursery also sells the 27 items of the original game's Nursery that the revival never
@@ -1449,15 +1452,27 @@ def _nemo_pace_story_levels(data, prototype_tasks):
     return changes
 
 
-def _nemo_pace_houses(wd):
-    """One of each Tank Gang house, hidden in every shop; a reef's own copy shows those its quests have reached."""
+def _nemo_pace_house_levels(data, prototype_tasks):
+    """{house: the lowest level of a quest (not a time event or homework) that asks for it}."""
+    out = {}
+    for q in data.get('quests', []):
+        if not (q.get('event') or q.get('homework')):
+            for pid in _nemo_pace_asks({'quests': [q]}, prototype_tasks).get(q['id'], ()):
+                if pid in _NEMO_PACE_HOUSES:
+                    out[pid] = min(out.get(pid, _NEMO_PACE_HIDDEN), int(q.get('level', 1)))
+    return out
+
+
+def _nemo_pace_houses(wd, levels):
+    """One of each Tank Gang house, sold from its quest's level (the game checks the level itself during play, so a
+    quest that opens in play finds its house); no reef's own copy hides one (any hiding missed quests opening in play)."""
     for key, entries in wd.items():
         if not (key.endswith('PrototypeList') or key == 'patchList' or key == 'ingameShopItems'):
             continue
         for entry in entries if isinstance(entries, list) else ():
             pid = entry.get('prototypeId', entry.get('id')) if isinstance(entry, dict) else None
             if pid in _NEMO_PACE_HOUSES:
-                entry.update(maxInstancesCount=1, visibleAtLevel=_NEMO_PACE_HIDDEN)
+                entry.update(maxInstancesCount=1, visibleAtLevel=levels.get(pid, _NEMO_PACE_HIDDEN))
 
 
 def _nemo_pace_window(wd, data, prototype_tasks):
@@ -1661,7 +1676,7 @@ def _nemo_pace_version(namespace, original, prototype_tasks):
             extras = _nemo_pace_reef_extras(self, w, prototype_tasks)
         except Exception as error:
             extras = None
-            _nemo_problem(_nemo_error_text('Fix PACE could not work out this reef\'s shop; houses stay hidden',
+            _nemo_problem(_nemo_error_text('Fix PACE could not work out this reef\'s shop',
                                            error), 'PACE shop')
         own = extras and self.story.economy_mode == 'revival' and not self.args.worlddef
         if isinstance(w, dict):
@@ -1709,6 +1724,21 @@ def _nemo_pace_seed_early(reef, w, pid):
     return {k: int(v) * (times - 1) for k, v in entry['cost'].items()}, {'energy': algae}
 
 
+def _nemo_pace_house_refused(reef, w, pid):
+    """Why the server sells this reef no copy of house pid now (one of each; a house whose quest asks to PLACE it only
+    with that quest, as a copy placed earlier is never counted), or None."""
+    if pid not in _NEMO_PACE_HOUSES or reef.protos.economy_mode != 'revival':
+        return None
+    for name in ('corals', 'houses', 'decorations', 'livingPlants', 'ornamentalPlants', 'fishes', 'rarePlants', 'patches'):
+        if any(isinstance(e, dict) and e.get('prototypeId') == pid for e in w.get(name, [])):
+            return 'This reef already has this house (placed or in the storage): one of each.'
+    place_first = getattr(reef, '_nemo_pace_place_first', {}).get(pid)
+    if place_first and not place_first & ({e.get('prototypeId') for e in w.get('quests', []) if isinstance(e, dict)}
+                                          | set(w.get('finishedTutorialQuests', []))):
+        return 'This house comes with its quest.'
+    return None
+
+
 def _nemo_pace_unstick_new(game, w, entries):
     """A quest opened in play: the "built"/"grown" messages unstick_quests sends at game start, for this quest only
     (the game's counters of the other quests may be ahead of the save). Q2's trim applies when it is on."""
@@ -1740,7 +1770,7 @@ def _nemo_pace_cap_homework(game, w, weekday, targets):
 def _nemo_fix_pace(journal, namespace):
     """OFF unless NEMO_SRV_PACE=1 (revival economy only). Plants grow, cost and yield between the classic numbers and
     today's (NEMO_SRV_PACE_DIAL); slower levels above 7 (NEMO_SRV_PACE_XP), a reef above 7 keeps today's thresholds up
-    to its level; story quests pay as story.json; one of each Tank Gang house, shown once its quest has opened; early
+    to its level; story quests pay as story.json; one of each Tank Gang house, sold from its quest's level; early
     items back to the fan wiki's level and quests moved with them; reef areas at the original levels; a quest opened
     in play gets the "built" message of what is built; homework harvests capped; the Nursery shows items up to 3 levels
     ahead and GET IT EARLY costs 10 x the price plus 25 free algae (the original). Changes made while the definition is
@@ -1777,7 +1807,7 @@ def _nemo_fix_pace(journal, namespace):
                 _nemo_problem(_nemo_error_text('Fix PACE could not set the shop window and early price', error),
                               'PACE window')
             try:
-                _nemo_pace_houses(wd)
+                _nemo_pace_houses(wd, _nemo_pace_house_levels(self.data, tasks))
             except Exception as error:
                 _nemo_problem(_nemo_error_text('Fix PACE could not set the house rules', error), 'PACE houses')
         return result
@@ -1815,6 +1845,13 @@ def _nemo_fix_pace(journal, namespace):
 
         open._nemo_original, open_homework._nemo_original = original_open, original_homework
         story.open, story.open_homework = open, open_homework
+        place_first = {}
+        for q in story.data.get('quests', []):
+            for task in q.get('tasks', []):
+                params = task.get('params') or []
+                if task.get('cid') == 'CID_CREATED' and len(params) > 1 and params[1] in _NEMO_PACE_HOUSES:
+                    place_first.setdefault(params[1], set()).add(q['id'])
+        game.reef._nemo_pace_place_first = place_first
 
     _nemo_after_init(journal, namespace, 'PACE', after_init)
     acts = namespace['actions']
@@ -1837,6 +1874,20 @@ def _nemo_fix_pace(journal, namespace):
 
     a_seedEntitySeed._nemo_original = original_seed
     _nemo_patch(journal, acts.Reef, 'a_seedEntitySeed', a_seedEntitySeed)
+    original_construct = acts.Reef.a_entityConstruct
+
+    def a_entityConstruct(self, w, d, now):
+        why = None
+        try:
+            why = _nemo_pace_house_refused(self, w, d.get('prototypeId'))
+        except Exception as error:
+            _nemo_problem(_nemo_error_text('Fix PACE could not check a house purchase; it is sold', error), 'PACE house')
+        if why:
+            raise acts.ActionRejected(409, why)
+        return original_construct(self, w, d, now)
+
+    a_entityConstruct._nemo_original = original_construct
+    _nemo_patch(journal, acts.Reef, 'a_entityConstruct', a_entityConstruct)
     original_init = game_class.__init__
     definitions = namespace['worlddef']
     early_before = (definitions.GET_IT_EARLY_MULTIPLIER, definitions.GET_IT_EARLY_ALGAE)
@@ -3077,6 +3128,97 @@ def _nemo_fix_freeshop(journal, namespace):
 # <<< FREESHOP: end
 
 
+# ---------------------------------------------------------------------------------------------- PARENTWATCH
+# >>> PARENTWATCH: begin (2026-12-12, HANDOVER 12-12 ~02:55). When the game process ends hard (closed while not
+# responding, a crash, Task Manager), play.py's "finally: server.terminate()" never runs and the server child ran on.
+_NEMO_PARENT_WAIT = 10                              # seconds to let a request or save in progress finish
+
+
+def _nemo_parent_waiter(ppid):
+    """(a function that returns once process ppid has ended, None) when ppid runs this same program (the game's own
+    server child), else (None, why). The parent is opened at once, so a reused pid is never mistaken for it."""
+    me = _nemo_os.path.normcase(_nemo_os.path.realpath(_nemo_sys.executable))
+    if _nemo_sys.platform == 'win32':
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                                      ctypes.POINTER(wintypes.DWORD)]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        handle = kernel.OpenProcess(0x00100000 | 0x1000, False, ppid)    # SYNCHRONIZE, QUERY_LIMITED_INFORMATION
+        if not handle:
+            return None, 'cannot open the parent process (error %d)' % ctypes.get_last_error()
+        name, size = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        if not kernel.QueryFullProcessImageNameW(handle, 0, name, ctypes.byref(size)):
+            return None, 'cannot read the parent\'s program (error %d)' % ctypes.get_last_error()
+        if _nemo_os.path.normcase(_nemo_os.path.realpath(name.value)) != me:
+            return None, 'not started by the game (parent: %s)' % _nemo_os.path.basename(name.value)
+        return (lambda: kernel.WaitForSingleObject(handle, 0xFFFFFFFF) == 0), None     # WAIT_OBJECT_0 only
+    try:
+        parent = _nemo_os.path.normcase(_nemo_os.path.realpath('/proc/%d/exe' % ppid))
+    except OSError as error:
+        return None, 'cannot read the parent\'s program (%s)' % error
+    if parent != me:
+        return None, 'not started by the game (parent: %s)' % _nemo_os.path.basename(parent)
+
+    def wait():
+        import time
+        while _nemo_os.getppid() == ppid:       # Linux gives an orphan a new parent
+            time.sleep(0.5)
+        return True
+    return wait, None
+
+
+def _nemo_parent_gone(namespace, exit, wait):
+    """The game process is gone: end this server as terminate() would, once a request or save in progress has
+    finished (at most 'wait' seconds for each), holding its locks so no new one starts. Saves nothing itself."""
+    import time
+    _nemo_say('Local server: the game process has ended; this server ends too (NEMO_SRV_PARENTWATCH).')
+    end = time.monotonic() + wait
+    game = None
+    while game is None and time.monotonic() < end:      # still building the server: let it finish first
+        game = getattr(namespace['Handler'], 'game', None)
+        if game is None:
+            time.sleep(0.1)
+    for lock in ((game.world_lock, game.store.lock) if game is not None else ()):
+        lock.acquire(timeout=wait)
+    exit(0)
+
+
+def _nemo_fix_parentwatch(journal, namespace):
+    """ON unless NEMO_SRV_PARENTWATCH=0. The server child (started by the game, the same program) ends itself when
+    the game process is gone; a server started by anything else is not watched."""
+    original_main = namespace['main']
+
+    def main(*args, **kwargs):
+        try:
+            ppid = _nemo_os.getppid()
+            waiter, why = _nemo_parent_waiter(ppid)
+            if waiter is None:
+                _nemo_say('Local server: %s; it is not watched (NEMO_SRV_PARENTWATCH).' % why)
+            else:
+                def watch():
+                    if not waiter():
+                        _nemo_say('Local server: the wait for the game process failed; it stops watching '
+                                  '(NEMO_SRV_PARENTWATCH).')
+                        return
+                    _nemo_parent_gone(namespace, _nemo_os._exit, _NEMO_PARENT_WAIT)
+                import threading
+                threading.Thread(target=watch, name='nemo-parentwatch', daemon=True).start()
+                _nemo_say('Local server: watching the game process (pid %d); this server ends when it does.' % ppid)
+        except Exception as error:
+            _nemo_problem(_nemo_error_text('Fix PARENTWATCH could not watch the game process', error))
+        return original_main(*args, **kwargs)
+
+    main._nemo_original = original_main
+    namespace['main'] = main
+    journal.append(lambda: namespace.__setitem__('main', original_main))
+# <<< PARENTWATCH: end
+
+
 # ---------------------------------------------------------------------------------------------- STATUS
 def _nemo_status_every(environment):
     """NEMO_SRV_STATUS_EVERY: after this many seconds without a status, an unchanged one is sent anyway.
@@ -3271,6 +3413,7 @@ _NEMO_FIXES = [
     ('BOOK', 'NEMO_SRV_BOOK', False, _nemo_fix_book),            # only collectable fish in the book, KL 2026-12-10
     ('GUESTS', 'NEMO_SRV_GUESTS', False, _nemo_fix_guests),      # Crush+Squirt L6, Deb L33, guests one per level
     ('FREESHOP', 'NEMO_SRV_FREESHOP', False, _nemo_fix_freeshop),  # free packs in the game's shop, KL 2026-12-11
+    ('PARENTWATCH', 'NEMO_SRV_PARENTWATCH', True, _nemo_fix_parentwatch),  # server ends with the game, 2026-12-12
 ]
 
 

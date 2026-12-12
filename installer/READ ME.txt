@@ -1,4 +1,4 @@
-Nemo's Reef Community Update 1.1.0
+Nemo's Reef Community Update 1.1.1
 ==================================
 
 A free, unofficial update for the Nemo's Reef Revival Windows beta (v0.1.0-beta.1).

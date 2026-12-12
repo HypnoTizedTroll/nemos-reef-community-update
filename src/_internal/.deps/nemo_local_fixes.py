@@ -60,6 +60,8 @@ Switches (environment):  NEMO_LOCAL_FIXES=0  the loader skips this file altogeth
                                              "Playing" status on its own thread; nothing without its app id
                          NEMO_FIX_FREESHOP=1 load nemo_local_freeshop.py (report key "free_shop"): the store
                                              of the game's own Treasures Cave, for the server's free packs
+                         NEMO_FIX_OWNEDHOUSE=1 load nemo_local_ownedhouse.py (report key "owned_house"): an owned
+                                             Tank Gang house keeps its Nursery card as "Already placed"
                          NEMO_DEEP_PCSAMPLE=1 load nemo_local_pcsample.py (report key "pcsample"); applied last,
                                              so its frame wrapper is the outermost
 Undo: delete the .deps folder (or just this file) with the game closed.
@@ -661,6 +663,7 @@ def summary():
         "presence": _module_summary("nemo_local_presence"),
         "card_frames": _module_summary("nemo_local_cardframe"),
         "free_shop": _module_summary("nemo_local_freeshop"),
+        "owned_house": _module_summary("nemo_local_ownedhouse"),
         "files": {"reports_folder": RUN.folder, "hitch_log": RUN.log_path, "session_copy": RUN.copy_path},
     }
 
@@ -1173,7 +1176,8 @@ def apply():
     _apply_art()          # after the switches, before the timers (see nemo_local_art.py)
     _apply_earlyjit()     # before the budget: both wrap call_address, and this order leaves the game's own on the class
     _apply_budget()       # before the game starts loading; on only until the first drawFrame (see nemo_local_budget.py)
-    _apply_cardframe()    # innermost of all (before small fish): adds no frame above any other runtime search
+    _apply_qol("NEMO_FIX_OWNEDHOUSE", "nemo_local_ownedhouse", "owned_house")   # innermost frame wrapper (12-12)
+    _apply_cardframe()    # inside all but the owned-house wrapper: adds no frame above any other runtime search
     _apply_smallfish()    # innermost frame wrapper: adds no frame above any other runtime search
     _apply_atomics()      # inner frame wrappers (after the engine switches): F's runtime search keeps its depth
     _apply_exists()

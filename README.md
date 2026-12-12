@@ -11,7 +11,7 @@ It fixes freezes and crashes, makes the game smoother, and adds back much of the
 
 **New player? Use the ready-to-play download.** It is the Revival's Windows game, unchanged, with our update already installed.
 
-1. Download **NemosReef-Revival-with-Community-Update-1.1.0-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest). Right-click it, choose **Extract All**.
+1. Download **NemosReef-Revival-with-Community-Update-1.1.1-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest). Right-click it, choose **Extract All**.
 2. Put your own copy of the original Android game (version 1.8.1) into the new **NemosReef** folder, next to **NemosReef.exe**, and name it **nemo.apk**.
 3. Double-click **NemosReef.exe**. The first load can take a few minutes.
    - If Windows says "Windows protected your PC": click **More info**, then **Run anyway**. (The files are not signed.)
@@ -21,7 +21,7 @@ It fixes freezes and crashes, makes the game smoother, and adds back much of the
 **Already play the Revival on PC?** Back up your reef first: close the game and copy the folder `%LOCALAPPDATA%\NemosReef\work\play` somewhere safe. Then either use the ready-to-play download above (your reef is kept, it lives in that folder, not in the game folder), or add only the update to your own game folder:
 
 1. Close the game.
-2. Download **NemosReef-Community-Update-1.1.0-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest).
+2. Download **NemosReef-Community-Update-1.1.1-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest).
 3. Right-click the zip and choose **Extract All**.
 4. Move the folder **NemosReef-Community-Update** into your game folder (the folder with **NemosReef.exe** in it).
 5. Open it and double-click **Install Update.cmd**.
@@ -40,12 +40,14 @@ Note: once your reef has one of the update's new items, the plain Revival may no
 - The Nursery no longer freezes every 10 seconds.
 - No more error while the game says "Loading".
 - The Disney button and the quest arrow for rare plants no longer stop the game.
+- The game's background server closes with the game, also after a forced close.
 
 **✅ Things that work properly now**
 - Quest counters update straight away, and "The Patch Power" fan-coral quest counts.
 - Nemo's anemone has its tentacles back, also on reefs started before the update; white corals have their colours back.
 - Friend visits no longer show your own messages. The eye button hides the buttons again.
 - Nursery cards keep their card frame after a level-up.
+- The Tank Gang houses (Dory's Tiki Heads and the others) are in the Nursery from their quest's level; a house you own shows "Already placed".
 
 **🐠 More of the original game**
 - The original, slower pace: XP, unlocks, quest rewards and map expansions.
@@ -72,7 +74,7 @@ Note: once your reef has one of the update's new items, the plain Revival may no
 
 The **Sharper Art Maker** makes the game's pictures twice as sharp, **on your own PC, from your own nemo.apk** (the art belongs to Disney, so we never share it). It uses a free AI picture enlarger (Real-ESRGAN).
 
-1. Download **NemosReef-Sharper-Art-Maker-1.1.0-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest), right-click it and choose **Extract All**.
+1. Download **NemosReef-Sharper-Art-Maker-1.1.1-Windows.zip** from the [latest release](https://github.com/HypnoTizedTroll/nemos-reef-community-update/releases/latest), right-click it and choose **Extract All**.
 2. Close the game. Move the folder **NemosReef-Sharper-Art-Maker** into your game folder and double-click **Make Sharper Art.cmd**.
 3. Wait for **DONE** (about 2 minutes on a fast graphics card; longer on a slow one). Start the game as usual.
 

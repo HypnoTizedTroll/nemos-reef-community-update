@@ -1,4 +1,4 @@
-Nemo's Reef Sharper Art Maker 1.1.0
+Nemo's Reef Sharper Art Maker 1.1.1
 ===================================
 
 Makes the game's pictures sharper: every picture sheet is enlarged twice by a free AI picture enlarger

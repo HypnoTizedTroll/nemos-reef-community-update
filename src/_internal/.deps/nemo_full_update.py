@@ -14,7 +14,7 @@ which writes it down and starts the game with the server part on (it holds its o
 """
 import os
 
-VERSION = "Community Update --help"
+VERSION = "Community Update 1.1.1"
 ART_PACK = ""  # the sharper-art pack is made on each PC by the Sharper Art Maker: see art_pack_folder()
 
 
@@ -50,6 +50,7 @@ CLIENT = (
     ("NEMO_FIX_PRESENCE", "1"),
     ("NEMO_FIX_CARDFRAME", "1"),
     ("NEMO_FIX_FREESHOP", "1"),
+    ("NEMO_FIX_OWNEDHOUSE", "1"),                  # 12-12: a bought Tank Gang house reads "Already placed"
 )
 ART = (("NEMO_ART", "1"),)  # NEMO_ART_PACK is added in wanted(), from art_pack_folder()
 # Menu choice 2 only: the recorder of freezes and slow frames (one diagnosis run).
