@@ -1,0 +1,4 @@
+SOURCE: https://raw.githubusercontent.com/nihui/realsr-ncnn-vulkan/b7f890ee2704ccea76c73d9fd4d5b3298dd1beca/LICENSE
+Repository: https://github.com/nihui/realsr-ncnn-vulkan (official), branch master, commit b7f890ee2704ccea76c73d9fd4d5b3298dd1beca
+Downloaded: 2026-12-11 22:59 via the GitHub API (raw file)
+SHA-256: 57157b0fc6954dd1645dc674cc99bebbab4cb84c5b306b910989777e3d0d6fbd

@@ -1,0 +1,5 @@
+SOURCE: https://raw.githubusercontent.com/powervr-graphics/Native_SDK/63f0098acdc11ec9a072c30000d2fa670a955bee/LICENSE.md
+Repository: https://github.com/powervr-graphics/Native_SDK (official), branch master, commit 63f0098acdc11ec9a072c30000d2fa670a955bee
+Downloaded: 2026-12-11 23:00 via the GitHub API (raw file)
+Why: tools/art/pvrtc_view.py follows framework/PVRCore/texture/PVRTDecompress.cpp closely (same colour unpacking and 5->8 bit expressions, same modulation tables, same word twiddling)
+SHA-256: b1aea79afab593649ede742eccbb7feb74d216d52d120b99c4d349133871ba9f

@@ -14,8 +14,19 @@ which writes it down and starts the game with the server part on (it holds its o
 """
 import os
 
-VERSION = "Community Update 1.0.0"
-ART_PACK = ""  # the sharper-art pack is made from the game's own art, so it is never shared
+VERSION = "Community Update --help"
+ART_PACK = ""  # the sharper-art pack is made on each PC by the Sharper Art Maker: see art_pack_folder()
+
+
+def art_pack_folder(environ):
+    """Where the Sharper Art Maker puts the pack: <the game's data folder>/art-pack/2x-anime, the game's own rule
+    (NEMO_DESKTOP_HOME when set, else %LOCALAPPDATA%/NemosReef)."""
+    home = environ.get("NEMO_DESKTOP_HOME")
+    if home:
+        return os.path.join(os.path.abspath(os.path.expanduser(home)), "art-pack", "2x-anime")
+    base = environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+    return os.path.join(base, "NemosReef", "art-pack", "2x-anime")
+
 
 # The game's server part: the safety start (menu choice 3) keeps these, so a reef with the new items still loads.
 SERVER = (
@@ -40,18 +51,18 @@ CLIENT = (
     ("NEMO_FIX_CARDFRAME", "1"),
     ("NEMO_FIX_FREESHOP", "1"),
 )
-ART = (("NEMO_ART", "1"), ("NEMO_ART_PACK", ART_PACK))
+ART = (("NEMO_ART", "1"),)  # NEMO_ART_PACK is added in wanted(), from art_pack_folder()
 # Menu choice 2 only: the recorder of freezes and slow frames (one diagnosis run).
 RECORDER = (("NEMO_DEEP_PCSAMPLE", "1"), ("NEMO_PCSAMPLE_MID", "1"))
 # Menu choice 3 only: the PC side off (nemo_local_fixes.apply() returns at once), the server part left on.
 SAFETY = (("NEMO_FULL_UPDATE", "0"), ("NEMO_MEASURE", "0"))
 
 
-def art_pack_here(isfile=os.path.isfile):
-    if not ART_PACK:
+def art_pack_here(isfile=os.path.isfile, folder=ART_PACK):
+    if not folder:
         return False
     try:
-        return bool(isfile(os.path.join(ART_PACK, "manifest.json")))
+        return bool(isfile(os.path.join(folder, "manifest.json")))
     except Exception:
         return False
 
@@ -61,7 +72,8 @@ def wanted(environ, isfile=os.path.isfile):
     pack is here) whose name is not set at all."""
     if environ.get("NEMO_LOCAL_FIXES") == "0" or environ.get("NEMO_FULL_UPDATE") == "0":
         return {}
-    pairs = SERVER + CLIENT + (ART if art_pack_here(isfile) else ())
+    folder = art_pack_folder(environ)
+    pairs = SERVER + CLIENT + (ART + (("NEMO_ART_PACK", folder),) if art_pack_here(isfile, folder) else ())
     return {name: value for name, value in pairs if name not in environ}
 
 

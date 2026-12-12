@@ -1,0 +1,4 @@
+SOURCE: https://raw.githubusercontent.com/KhronosGroup/glslang/924e63a8da650771bff5d72332d8f84f69fc5348/LICENSE.txt
+Repository: https://github.com/KhronosGroup/glslang (official), branch main, commit 924e63a8da650771bff5d72332d8f84f69fc5348
+Downloaded: 2026-12-11 23:00 via the GitHub API (raw file)
+SHA-256: 17e70c676e1521ff3e4686f04a2053d93a7e28a33be8de7ec37ab0ff72feb677

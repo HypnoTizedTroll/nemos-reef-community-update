@@ -3,7 +3,7 @@
 param([Parameter(Mandatory = $true)][ValidateSet('install', 'uninstall')][string]$Action)
 
 $ErrorActionPreference = 'Stop'
-$UpdateVersion = '1.0.0'
+$UpdateVersion = '1.1.0'
 $BaseVersion = 'v0.1.0-beta.1'
 $BaseExeSha = 'a3797e3c6d5c0523c1ed9a61909aba373c6c9fd548017c5325ae85120a09e675'
 $ManifestName = 'community-update-manifest.json'

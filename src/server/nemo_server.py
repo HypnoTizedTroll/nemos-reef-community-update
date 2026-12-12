@@ -16,7 +16,10 @@ Switches (each of these seven fixes is ON unless its variable is set to 0):
                     a visit, an error or anything out of step, and when none went out for NEMO_SRV_STATUS_EVERY
                     seconds (default 120, 30 to 3600, 0 = never)
   NEMO_SRV_ANEMONE  new reefs and the visited starter reef keep all three pieces of Nemo's anemone home
-                    (Peach's house stays out: building it is a level-20 quest)
+                    (Peach's house stays out: building it is a level-20 quest); a reef made before, with the cup
+                    only, gets the missing pieces once at game start if the cup stands where the level put it
+                    (a cup the player moved, stored or sold is left alone). Such a reef, or one already whole, is
+                    then marked "nemoAnemoneRepaired" and never changed again (a piece sold later stays sold)
   NEMO_SRV_Q1       seed quests are no longer finished silently by the server during play; the game's own report
                     finishes them (seed recovery stays at game start, as in the Linux build)
   NEMO_SRV_Q2       a restart no longer counts the same grown plant or built house again for a grow/build quest
@@ -336,6 +339,81 @@ def _nemo_fix_anemone(journal, namespace):
         game.starter = starter
 
     _nemo_after_init(journal, namespace, 'ANEMONE', after_init)
+    _nemo_fix_anemone_repair(journal, namespace)
+
+
+_NEMO_ANEMONE_MARK = 'nemoAnemoneRepaired'
+_NEMO_ENTITY_LISTS = ('corals', 'houses', 'decorations', 'livingPlants', 'ornamentalPlants', 'fishes', 'rarePlants',
+                      'patches')
+
+
+def _nemo_anemone_missing(w, places):
+    """The layers an unmarked reef lacks (placed or stored layers count as there; () = whole), or None when it
+    stays as it is: marked already, or no single cup standing on level.iscn's own tile and facing (sold, stored or
+    moved by the player)."""
+    if not isinstance(w, dict) or w.get(_NEMO_ANEMONE_MARK):
+        return None
+    entities = [e for name in _NEMO_ENTITY_LISTS for e in (w.get(name) or []) if isinstance(e, dict)]
+    cups = [e for e in entities if e.get('prototypeId') == 'spec_house_nemo']
+    x, z, mirror = places['spec_house_nemo']
+    position = cups[0].get('position') if len(cups) == 1 else None
+    if (not isinstance(position, dict) or cups[0].get('inventory') or position.get('x') != x
+            or position.get('z') != z or position.get('transform', 0) != int(mirror)):
+        return None
+    owned = {e.get('prototypeId') for e in entities}
+    return tuple(pid for pid in _NEMO_ANEMONE_LAYERS if pid not in owned)
+
+
+def _nemo_fix_anemone_repair(journal, namespace):
+    """A reef first made by the plain Revival (the normal way in) has the cup only, and starter_reef never runs for
+    it again. At game start, add each missing layer once where level.iscn puts it, all or nothing; mark the reef.
+    A reef already whole is only marked, so a layer the player sells later does not come back for free."""
+    zip_module, scene_module = namespace['zipfile'], namespace['iscn']
+    game_class, now_ms = namespace['Game'], namespace['now_ms']
+    original = game_class.user_world
+    _nemo_track_endpoint(journal, namespace)
+
+    def after_init(game):
+        with zip_module.ZipFile(game.apk) as archive:
+            entities = scene_module.entities(archive.read('assets/level.iscn'))
+        wanted = ('spec_house_nemo',) + _NEMO_ANEMONE_LAYERS
+        found = [e for e in entities if e['ipro'][:-5] in wanted]
+        places = {e['ipro'][:-5]: (e['x'], e['z'], bool(e['mirror'])) for e in found}
+        if len(found) != 3 or len(set(places.values())) != 1:
+            raise ValueError('level.iscn does not hold the one anemone this fix was written for')
+        game._nemo_anemone_places = places
+
+    def user_world(self, uid):
+        w = original(self, uid)
+        places = getattr(self, '_nemo_anemone_places', None)
+        if w is None or places is None or getattr(_nemo_local(), 'endpoint', None) != 'startgame':
+            return w
+        try:
+            missing = _nemo_anemone_missing(w, places)
+            if missing == ():
+                w[_NEMO_ANEMONE_MARK] = 1
+            elif missing:
+                import copy
+                before = copy.deepcopy(w)
+                try:
+                    for pid in missing:
+                        x, z, mirror = places[pid]
+                        if not self.reef.add_entity(w, pid, x, z, mirror, now_ms()):
+                            raise ValueError('the server does not know %s' % pid)
+                    w[_NEMO_ANEMONE_MARK] = 1
+                except BaseException:
+                    w.clear()
+                    w.update(before)
+                    raise
+                _nemo_count('ANEMONE layers added to an existing reef', len(missing))
+        except Exception as error:
+            _nemo_problem(_nemo_error_text('Fix ANEMONE could not repair the reef; it is left as it was', error),
+                          'ANEMONE repair')
+        return w
+
+    user_world._nemo_original = original
+    _nemo_patch(journal, game_class, 'user_world', user_world)
+    _nemo_after_init(journal, namespace, 'ANEMONE repair', after_init)
 
 
 # ---------------------------------------------------------------------------------------------- Q1 and Q3

@@ -1,0 +1,4 @@
+SOURCE: https://raw.githubusercontent.com/xinntao/Real-ESRGAN-ncnn-vulkan/37026f49824c5cf84062e7c6a5dd71445dcf610f/LICENSE
+Repository: https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan (official), branch master, commit 37026f49824c5cf84062e7c6a5dd71445dcf610f
+Downloaded: 2026-12-11 22:59 via the GitHub API (raw file)
+SHA-256: 5abb941454de437b0e90d78dcb72e3688f74e14bcd4e24393273cb5cd0e9c937

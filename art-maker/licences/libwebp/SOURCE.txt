@@ -1,0 +1,8 @@
+SOURCE: https://raw.githubusercontent.com/webmproject/libwebp/ad9b751336569443faf5ce8a8307d4b17a176af8/COPYING
+Repository: https://github.com/webmproject/libwebp (official), branch main, commit ad9b751336569443faf5ce8a8307d4b17a176af8
+Downloaded: 2026-12-11 23:00 via the GitHub API (raw file)
+SHA-256: 5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf
+SOURCE: https://raw.githubusercontent.com/webmproject/libwebp/ad9b751336569443faf5ce8a8307d4b17a176af8/PATENTS
+Repository: https://github.com/webmproject/libwebp (official), branch main, commit ad9b751336569443faf5ce8a8307d4b17a176af8
+Downloaded: 2026-12-11 23:00 via the GitHub API (raw file)
+SHA-256: cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c

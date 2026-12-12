@@ -1,0 +1,36 @@
+Third-party parts of the Sharper Art Maker
+==========================================
+Each licence text is in its own folder under licences\, with a SOURCE.txt that names the official repository,
+the commit and the date it was copied.
+
+maker\python\  Python 3.12.10 (python.exe, python312.dll, python3.dll and a trimmed standard library, without any
+               of its optional native modules), copied unchanged from the official Windows build of python.org.
+               Licence: Python Software Foundation License; full text in Python-LICENSE.txt.
+               vcruntime140.dll and vcruntime140_1.dll are the Microsoft Visual C++ runtime that Python ships
+               with; see "Additional Conditions for this Windows binary build" in Python-LICENSE.txt.
+
+maker\python\Lib\site-packages\PIL\  Pillow 12.3.0, the picture library, copied unchanged (the AVIF, WebP,
+               FreeType, colour-management and Tk parts are left out; they are not used).
+               Licence: MIT-CMU (HPND); full text, with the licences of the libraries Pillow bundles, in
+               Pillow-LICENSE.txt.
+
+maker\realesrgan\  Real-ESRGAN ncnn Vulkan, release v0.2.5.0 (realesrgan-ncnn-vulkan-20220424-windows.zip,
+               SHA-256 abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d) from
+               https://github.com/xinntao/Real-ESRGAN : the program, vcomp140.dll and only the model
+               realesrgan-x4plus-anime. Unchanged.
+               - Real-ESRGAN, Copyright (c) 2021, Xintao Wang: BSD 3-Clause (licences\Real-ESRGAN). The model
+                 files are published in the releases of that repository; it names no other licence for them.
+               - Real-ESRGAN-ncnn-vulkan, the program's own source, Copyright (c) 2021 Xintao Wang: MIT
+                 (licences\Real-ESRGAN-ncnn-vulkan; it also carries the realsr-ncnn-vulkan licence).
+               - realsr-ncnn-vulkan, Copyright (c) 2019 nihui: MIT (licences\realsr-ncnn-vulkan).
+               - ncnn, Copyright (C) 2017 Tencent: BSD 3-Clause, with its list of third-party parts
+                 (licences\ncnn).
+               - glslang (Khronos Group), built into the program: licences\glslang.
+               - libwebp, Copyright (c) 2010, Google Inc., built into the program: BSD 3-Clause and the
+                 additional patent grant (licences\libwebp).
+               - vcomp140.dll is Microsoft Visual C++ Redistributable code (the OpenMP runtime), shipped with
+                 the program and used under Microsoft's redistribution terms.
+
+maker\app\     Our own code (MIT licence, Community-Update-LICENSE.txt).
+               pvrtc_view.py follows the PVRTC decoder of the PowerVR SDK (PVRTDecompress.cpp,
+               Copyright (c) Imagination Technologies Ltd.): MIT (licences\PowerVR-SDK).

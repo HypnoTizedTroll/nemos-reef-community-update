@@ -1,0 +1,4 @@
+SOURCE: https://raw.githubusercontent.com/Tencent/ncnn/e5cf8b5fc6eef88c1bd91959ca2d17f5fcc3bc8c/LICENSE.txt
+Repository: https://github.com/Tencent/ncnn (official), branch master, commit e5cf8b5fc6eef88c1bd91959ca2d17f5fcc3bc8c
+Downloaded: 2026-12-11 22:59 via the GitHub API (raw file)
+SHA-256: 7c974bac98848df46be1af5bdaa3c3c9c01f6082a90f55caeb7f60c6208aa255

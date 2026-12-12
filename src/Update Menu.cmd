@@ -180,6 +180,11 @@ if not "%PICK%"=="3" set "NEMO_FIX_SOUND=1"
 if not "%PICK%"=="3" set "NEMO_FIX_PRESENCE=1"
 if not "%PICK%"=="3" set "NEMO_FIX_CARDFRAME=1"
 if not "%PICK%"=="3" set "NEMO_FIX_FREESHOP=1"
+rem Sharper art: the pack the Sharper Art Maker made on this PC, in the game's data folder.
+set "ARTPACK=%LOCALAPPDATA%\NemosReef\art-pack\2x-anime"
+if defined NEMO_DESKTOP_HOME set "ARTPACK=%NEMO_DESKTOP_HOME%\art-pack\2x-anime"
+if not "%PICK%"=="3" if exist "%ARTPACK%\manifest.json" set "NEMO_ART=1"
+if not "%PICK%"=="3" if exist "%ARTPACK%\manifest.json" set "NEMO_ART_PACK=%ARTPACK%"
 if "%PICK%"=="2" set "NEMO_DEEP_PCSAMPLE=1"
 if "%PICK%"=="2" set "NEMO_PCSAMPLE_MID=1"
 rem Safety start: only the PC side off. Never NEMO_LOCAL_FIXES=0 here: the server obeys that one too.

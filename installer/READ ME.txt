@@ -1,4 +1,4 @@
-Nemo's Reef Community Update 1.0.0
+Nemo's Reef Community Update 1.1.0
 ==================================
 
 A free, unofficial update for the Nemo's Reef Revival Windows beta (v0.1.0-beta.1).
@@ -17,6 +17,10 @@ Your reef is backed up first, to %LOCALAPPDATA%\NemosReef\backups\
 IN THE GAME
 - F8 or the cogwheel button: the new Settings panel.
 - If the game will not start: double-click "Update Menu.cmd" in the game folder and press 3.
+
+SHARPER ART (OPTIONAL)
+Download NemosReef-Sharper-Art-Maker from the same page and run it once: it makes sharper
+pictures on your PC from your own nemo.apk. The update uses them by itself.
 
 HOW TO REMOVE IT
 Close the game and double-click "Uninstall Update.cmd".

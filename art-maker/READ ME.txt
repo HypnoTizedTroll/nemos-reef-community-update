@@ -1,0 +1,44 @@
+Nemo's Reef Sharper Art Maker 1.1.0
+===================================
+
+Makes the game's pictures sharper: every picture sheet is enlarged twice by a free AI picture enlarger
+(Real-ESRGAN, cartoon model). It runs ON YOUR PC and makes the pictures FROM YOUR OWN game file (nemo.apk),
+because the game's art belongs to Disney and may not be shared. This download contains no game art.
+
+You need:
+- the Nemo's Reef Revival Windows beta with your nemo.apk in its folder;
+- the Nemo's Reef Community Update 1.1.0 or newer (it uses the pictures);
+- a graphics card with a Vulkan driver (almost every NVIDIA, AMD or Intel card from the last 10 years);
+- about 1 GB of free disk space.
+
+HOW TO USE
+1. Close the game.
+2. Right-click the zip and choose "Extract All".
+3. Put this whole folder (NemosReef-Sharper-Art-Maker) inside your game folder,
+   the folder with NemosReef.exe in it.
+4. Double-click "Make Sharper Art.cmd".
+   If Windows says "Windows protected your PC": click "More info", then "Run anyway".
+5. Wait for DONE. It took about 2 minutes on a fast NVIDIA card; a slow or built-in graphics chip can take
+   much longer. Then start the game as usual.
+
+WHAT IT DOES
+- Reads nemo.apk without changing it. Never changes the game folder or your saves.
+- Puts the pictures (about 380 MB) in %LOCALAPPDATA%\NemosReef\art-pack\2x-anime
+- Running it again replaces that folder only when the new pictures are complete.
+- A few small effect and font pictures stay as they are: the Maker checks every picture and keeps the
+  original when the enlarged one would look different.
+
+TO GO BACK TO THE NORMAL PICTURES
+Close the game and delete the folder %LOCALAPPDATA%\NemosReef\art-pack\2x-anime
+
+IF IT STOPS
+It says why, and then nothing was changed. "could not run on your graphics card" usually means the graphics
+driver needs an update. Ask on our Discord: https://discord.gg/2ptqtJ2R59
+
+WHAT IS INSIDE
+- maker\app: our own code (MIT licence, the same as the Community Update)
+- maker\python: a small copy of Python 3.12 with the Pillow picture library
+- maker\realesrgan: the Real-ESRGAN ncnn Vulkan program and its cartoon model
+- licences: the licence texts
+
+Not made by or connected to Disney, Pixar or the Nemo's Reef Revival team.
