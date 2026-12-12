@@ -16,7 +16,7 @@ It fixes freezes and crashes, makes the game smoother, and adds back much of the
 3. Double-click **NemosReef.exe**. The first load can take a few minutes.
    - If Windows says "Windows protected your PC": click **More info**, then **Run anyway**. (The files are not signed.)
 
-**Music (optional):** the game's 4 music files are not in our download. The Revival's Discord shares them. Put `music0.mp3` to `music3.mp3` into the game's **music** folder.
+**Music (optional):** the game's 4 music files are not in our download. The [Revival's Discord](https://discord.gg/2J3TqJn4jk) shares them. Put `music0.mp3` to `music3.mp3` into the game's **music** folder.
 
 **Already play the Revival on PC?** Back up your reef first: close the game and copy the folder `%LOCALAPPDATA%\NemosReef\work\play` somewhere safe. Then either use the ready-to-play download above (your reef is kept, it lives in that folder, not in the game folder), or add only the update to your own game folder:
 
@@ -84,7 +84,7 @@ It needs a graphics card with a Vulkan driver and about 1 GB of free disk space.
 |---|---|---|
 | Disney's game files | The ready-to-play download has the Revival's Windows program only (unchanged, shared with the Revival maker's OK). It has no Disney art, music or APK. | The game reads them from your own **nemo.apk**. |
 | The APK | It is Disney's game. Sharing it is not allowed. | Use your own copy of the original Android game. |
-| Music | It is Disney's soundtrack. | The Revival's Discord shares the 4 music files: put them in the game's **music** folder. |
+| Music | It is Disney's soundtrack. | The [Revival's Discord](https://discord.gg/2J3TqJn4jk) shares the 4 music files: put them in the game's **music** folder. |
 | Sharper art | It is made from the game's own pictures, so we can't share it. | Make it yourself with the **Sharper Art Maker** (see "Sharper art" above). |
 | Linux and Mac | Only tested on Windows. | Linux: coming later, if someone can test it. |
 | Android | Our update changes the PC game. Android runs the game on the phone. | See our Discord: the PC version is the way to get every fix. |
